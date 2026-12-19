@@ -1,0 +1,32 @@
+stages:
+  preprocess:
+    cmd: python3 src/preprocess.py
+    deps:
+    - src/preprocess.py
+    - data/raw/diabetes.csv
+    params:
+    - data
+    - split
+    - smote
+    outs:
+    - data/processed
+    - models/scaler.joblib
+  train:
+    cmd: python3 src/train.py
+    deps:
+    - src/train.py
+    - data/processed/train_smote.csv
+    - data/processed/test_scaled.csv
+    params:
+    - models
+    outs:
+    - models/logistic_regression.joblib
+    - models/random_forest.joblib
+    - models/gradient_boosting.joblib
+    - reports/model_comparison.csv:
+        cache: false
+    - reports/model_comparison.md:
+        cache: false
+    metrics:
+    - reports/metrics.json:
+        cache: false

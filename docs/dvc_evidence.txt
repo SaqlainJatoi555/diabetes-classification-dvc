@@ -1,0 +1,80 @@
+# DVC evidence (generated 2026-12-19)
+
+$ dvc status
+Data and pipelines are up to date.
+
+$ dvc dag
++---------------------------+  
+| data/raw/diabetes.csv.dvc |  
++---------------------------+  
+              *                
+              *                
+              *                
+        +------------+         
+        | preprocess |         
+        +------------+         
+              *                
+              *                
+              *                
+          +-------+            
+          | train |            
+          +-------+            
+
+$ dvc push
+Everything is up to date.
+
+$ dvc status -c   (cache vs remote)
+Cache and remote 'localstore' are in sync.
+
+$ dvc metrics show
+Path                  best_model     results.gradient_boosting.accuracy    results.gradient_boosting.f1    results.gradient_boosting.precision    results.gradient_boosting.recall    results.logistic_regression.accuracy    results.logistic_regression.f1    results.logistic_regression.precision    results.logistic_regression.recall    results.random_forest.accuracy    results.random_forest.f1    results.random_forest.precision    results.random_forest.recall    selection_rule
+reports/metrics.json  random_forest  1.0                                   1.0                             1.0                                    1.0                                 0.96                                    0.9685                            0.9856                                   0.952                                 1.0                               1.0                         1.0                                1.0                             highest F1, tie-break accuracy
+
+$ cat data/raw/diabetes.csv.dvc
+outs:
+- md5: dd287c24b46d04cd5f6b8fa50eb51154
+  size: 257889
+  hash: md5
+  path: diabetes.csv
+
+$ head -40 dvc.lock
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python3 src/preprocess.py
+    deps:
+    - path: data/raw/diabetes.csv
+      hash: md5
+      md5: dd287c24b46d04cd5f6b8fa50eb51154
+      size: 257889
+    - path: src/preprocess.py
+      hash: md5
+      md5: bc80813a31d91106f86a179b158fe44d
+      size: 2342
+    params:
+      params.yaml:
+        data:
+          raw_path: data/raw/diabetes.csv
+          target: diabetes
+        smote:
+          random_state: 42
+        split:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 02abbfeabca637d618f0b2dc3a4335a4.dir
+      size: 2376620
+      nfiles: 5
+    - path: models/scaler.joblib
+      hash: md5
+      md5: 2da94b3a4b41e84aec1ff9bd1e21faff
+      size: 1727
+  train:
+    cmd: python3 src/train.py
+    deps:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 5f923ae3fd8d959c91dcb6acdaf95565
+      size: 206984

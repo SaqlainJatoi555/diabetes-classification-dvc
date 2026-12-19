@@ -1,0 +1,87 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python3 src/preprocess.py
+    deps:
+    - path: data/raw/diabetes.csv
+      hash: md5
+      md5: dd287c24b46d04cd5f6b8fa50eb51154
+      size: 257889
+    - path: src/preprocess.py
+      hash: md5
+      md5: bc80813a31d91106f86a179b158fe44d
+      size: 2342
+    params:
+      params.yaml:
+        data:
+          raw_path: data/raw/diabetes.csv
+          target: diabetes
+        smote:
+          random_state: 42
+        split:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 02abbfeabca637d618f0b2dc3a4335a4.dir
+      size: 2376620
+      nfiles: 5
+    - path: models/scaler.joblib
+      hash: md5
+      md5: 2da94b3a4b41e84aec1ff9bd1e21faff
+      size: 1727
+  train:
+    cmd: python3 src/train.py
+    deps:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 5f923ae3fd8d959c91dcb6acdaf95565
+      size: 206984
+    - path: data/processed/train_smote.csv
+      hash: md5
+      md5: b0b4681f094f5b5f99381ffa4ee8d8a2
+      size: 1084581
+    - path: src/train.py
+      hash: md5
+      md5: a324c9c7d38f9f3cb9f96dd4b9396b08
+      size: 2411
+    params:
+      params.yaml:
+        models:
+          logistic_regression:
+            max_iter: 1000
+            random_state: 42
+          random_forest:
+            n_estimators: 200
+            random_state: 42
+            n_jobs: -1
+          gradient_boosting:
+            n_estimators: 200
+            learning_rate: 0.1
+            random_state: 42
+    outs:
+    - path: models/gradient_boosting.joblib
+      hash: md5
+      md5: 93e0f07d94066689dbb336ef1ffa5233
+      size: 127416
+    - path: models/logistic_regression.joblib
+      hash: md5
+      md5: 20e3a459af3dec3243acf6f0c1792cfe
+      size: 1423
+    - path: models/random_forest.joblib
+      hash: md5
+      md5: 80d2ab996173893af042f0e201d1b7bd
+      size: 2850889
+    - path: reports/metrics.json
+      hash: md5
+      md5: ad872c1a66cef898e24b387c41003b84
+      size: 469
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 46844a25f9edbe84a8865a282a866724
+      size: 144
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 1d32286fe1f26a6c38e34ab4106bbf43
+      size: 355
